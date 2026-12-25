@@ -1,0 +1,44 @@
+# Mohammed Riyadh | محمد رياض
+
+> Portfolio of Mohammed Riyadh in Iraq. IT Support · Programmer · Web Dev.
+
+Mohammed studied Computer Science at the University of Technology in Baghdad (2021–2025). He ranked fifth in his department and earned an overall grade of 77.928%.
+
+He has basic Python skills and hands-on project experience with Flask and SQLite. His other areas include web development, computer networking, IT support, and connectivity troubleshooting.
+
+Credentials highlighted here: CS50x: Introduction to Computer Science (Harvard University), Introduction to Cybersecurity (Cisco Networking Academy), and Information Technology Fundamentals (IBM SkillsBuild).
+
+الموقع الشخصي لمحمد رياض، خريج علوم الحاسوب من الجامعة التكنولوجية في بغداد. يهتم بدعم تقنية المعلومات وشبكات الحاسوب، ويطوّر مواقع وتطبيقات ويب. معلومات الدراسة والمشاريع والشهادات متاحة بالعربية والإنجليزية.
+
+## Portfolio
+
+- [Home](https://mr.is-a.dev/)
+- [الرئيسية](https://mr.is-a.dev/ar/)
+- [About Mohammed](https://mr.is-a.dev/about/)
+- [نبذة عن محمد](https://mr.is-a.dev/ar/about/)
+- [Certificate gallery](https://mr.is-a.dev/about/#certificates)
+- [معرض الشهادات](https://mr.is-a.dev/ar/about/#certificates)
+- [All projects](https://mr.is-a.dev/projects/)
+- [جميع المشاريع](https://mr.is-a.dev/ar/projects/)
+
+## Project case studies in English
+
+- [Academic Advising System](https://mr.is-a.dev/projects/academic-advising-system/): A shared workspace for academic advising, study plans, student records and appointments.
+- [UniQuestion](https://mr.is-a.dev/projects/uniquestion/): A university question bank and practice platform for focused study and revision.
+- [VocabFlow](https://mr.is-a.dev/projects/vocabflow/): An English vocabulary app for Arabic speakers, with spaced review, sentence practice, quizzes and progress tracking.
+- [Journal Indexing Web App](https://mr.is-a.dev/projects/journal-indexing-web-app/): A categorized academic journal index with search and individual journal information.
+- [Cafe Bun AlArab](https://mr.is-a.dev/projects/cafe-bun-alarab/): A cafe website and digital-menu demonstration with a warm, recognizable visual identity.
+- [Pizza Lab](https://mr.is-a.dev/projects/pizza-lab/): A restaurant landing-page and digital-menu concept with bold food-led visuals.
+- [Bella Pasta](https://mr.is-a.dev/projects/bella-pasta/): An Italian-inspired restaurant website concept built around food, atmosphere and menu discovery.
+- [Skyora](https://mr.is-a.dev/projects/skyora/): A bilingual weather dashboard with current conditions, forecasts and an interactive 3D globe.
+
+## دراسات المشاريع بالعربية
+
+- [نظام الإرشاد الأكاديمي](https://mr.is-a.dev/ar/projects/academic-advising-system/): مساحة عمل مشتركة للإرشاد الأكاديمي والخطط الدراسية وسجلات الطلبة والمواعيد.
+- [UniQuestion](https://mr.is-a.dev/ar/projects/uniquestion/): منصّة للأسئلة الجامعية والتدريب، تساعد على الدراسة والمراجعة المركّزة.
+- [VocabFlow](https://mr.is-a.dev/ar/projects/vocabflow/): تطبيق لتعلّم مفردات الإنجليزية للناطقين بالعربية، مع المراجعة المتباعدة والتدريب على الجمل والاختبارات ومتابعة التقدّم.
+- [دليل المجلات الأكاديمية](https://mr.is-a.dev/ar/projects/journal-indexing-web-app/): دليل مصنّف للمجلات الأكاديمية، يتضمّن البحث ومعلومات كل مجلة.
+- [مقهى بن العرب](https://mr.is-a.dev/ar/projects/cafe-bun-alarab/): نموذج لموقع مقهى وقائمة إلكترونية، بهوية بصرية دافئة وواضحة.
+- [Pizza Lab](https://mr.is-a.dev/ar/projects/pizza-lab/): تصوّر لموقع مطعم وقائمة إلكترونية، يعتمد على صور الطعام وعرض المحتوى بوضوح.
+- [Bella Pasta](https://mr.is-a.dev/ar/projects/bella-pasta/): تصوّر لموقع مطعم مستوحى من الطابع الإيطالي، يركّز على الطعام والأجواء واستكشاف القائمة.
+- [Skyora](https://mr.is-a.dev/ar/projects/skyora/): لوحة طقس بالعربية والإنجليزية تعرض الحالة الحالية والتوقعات وتتيح استكشاف الطقس على كرة أرضية ثلاثية الأبعاد.

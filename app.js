@@ -3,6 +3,8 @@
   document.documentElement.classList.remove('no-js');
   const navigation = document.querySelector('.navigation');
   const toggle = document.querySelector('.menu-toggle');
+  const compactNav = window.matchMedia('(max-width: 960px)');
+  const controls = toggle.parentElement;
   const arabic = document.documentElement.lang === 'ar';
   const labels = arabic ? ['فتح القائمة', 'إغلاق القائمة'] : ['Open navigation', 'Close navigation'];
 
@@ -12,9 +14,32 @@
     toggle.setAttribute('aria-label', labels[Number(open)]);
   }
 
+  function placeNavigation() {
+    const focusWasInNavigation = navigation.contains(document.activeElement);
+    if (compactNav.matches) controls.after(navigation);
+    else controls.before(navigation);
+    setMenu(false);
+    if (compactNav.matches && focusWasInNavigation) toggle.focus();
+  }
+
+  placeNavigation();
+  compactNav.addEventListener('change', placeNavigation);
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
   navigation.addEventListener('click', event => {
-    if (event.target.closest('a')) setMenu(false);
+    const link = event.target.closest('a[href]');
+    if (!link || !compactNav.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setMenu(false);
+    const href = link.getAttribute('href');
+    if (!href.startsWith('#')) return;
+    const section = document.getElementById(href.slice(1));
+    if (!section) return;
+    const heading = document.getElementById(section.getAttribute('aria-labelledby')) || section;
+    heading.tabIndex = -1;
+    requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+  });
+  document.addEventListener('focusin', event => {
+    if (toggle.getAttribute('aria-expanded') === 'true' &&
+        event.target !== toggle && !navigation.contains(event.target)) setMenu(false);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
@@ -32,6 +57,21 @@
         link.setAttribute('href', path + 'index.html' + (fragment ? '#' + fragment : ''));
       }
     }
+  }
+
+  const languageLink = document.querySelector('.language-toggle');
+  if (languageLink) {
+    const counterpart = languageLink.getAttribute('href');
+    const sharedSections = new Set(['main', 'what-i-do', 'work', 'about-preview', 'about-me', 'certificates', 'contact']);
+
+    function syncLanguageDestination() {
+      const section = location.hash.slice(1);
+      const fragment = sharedSections.has(section) && document.getElementById(section) ? location.hash : '';
+      languageLink.setAttribute('href', counterpart + fragment);
+    }
+
+    syncLanguageDestination();
+    window.addEventListener('hashchange', syncLanguageDestination);
   }
 
   const view = document.body.dataset.view;
@@ -81,6 +121,8 @@
 
 (() => {
   'use strict';
+  // The home pages use the dedicated ink animation.
+  if (document.body.dataset.view === 'home') return;
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!('IntersectionObserver' in window)) return;
   const targets = Array.from(document.querySelectorAll([

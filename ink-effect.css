@@ -1,0 +1,68 @@
+/* Portfolio ink effect */
+body[data-view=home]{position:relative;isolation:isolate}
+.ink-paths{position:absolute;top:0;left:0;width:100%;z-index:5;pointer-events:none;overflow:visible}
+.ink-paths path{fill:none;stroke:#a3b7db;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;opacity:.72;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #80a3eb44)}
+.ink-paths .ink-circle{stroke-width:2.25;opacity:.92}
+.ink-paths .ink-signature{stroke:#c1d0ea;stroke-width:2.5;opacity:.95}
+body[data-view=home] .ink-signature-slot{width:min(190px,70%);height:127px;margin:0 auto 12px;position:relative}
+.ink-pen{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:0;width:145px;aspect-ratio:3/2;transform-origin:8.15% 96.8%;will-change:transform;transition:opacity .18s;filter:drop-shadow(-3px 6px 5px #0009)}
+.ink-pen.ink-pen-visible{opacity:1}
+.ink-pen-body,.ink-pen-cap{position:absolute;inset:0;display:block;background-image:url('assets/ink-pen.webp');background-position:center;background-repeat:no-repeat;background-size:100% 100%;}
+.ink-pen-body{clip-path:polygon(0 0,46.8% 0,93.5% 100%,0 100%);}
+.ink-pen-cap{clip-path:polygon(45.8% 0,100% 0,100% 100%,92.5% 100%);transform-origin:64.5% 39.55%;will-change:transform;}
+.ink-pen.ink-pen-capping .ink-pen-cap{animation:ink-cap-close 1.35s cubic-bezier(.24,.75,.23,1) forwards;}
+.ink-pen.ink-pen-closed .ink-pen-cap{transform:translate(-24%,23%) rotate(180deg);}
+.ink-pen.ink-pen-opening .ink-pen-cap{animation:ink-cap-close .5s cubic-bezier(.24,.75,.23,1) reverse both;}
+@keyframes ink-cap-close{0%{transform:translate(0,0) rotate(0)}19%{transform:translate(8%,-8%) rotate(0)}50%{transform:translate(-5%,-26%) rotate(100deg)}76%{transform:translate(-34%,32%) rotate(180deg)}100%{transform:translate(-24%,23%) rotate(180deg)}}
+body[data-view=home] .ink-word{display:inline-block!important;vertical-align:baseline;white-space:nowrap!important;font:inherit!important;letter-spacing:inherit!important;color:inherit;clip-path:inset(-40% calc((1 - var(--ink-visible,1))*100%) -40% 0);will-change:clip-path}
+html[dir=rtl] body[data-view=home] .ink-word{clip-path:inset(-40% 0 -40% calc((1 - var(--ink-visible,1))*100%))}
+body[data-view=home] .ink-word.ink-written{clip-path:none!important;will-change:auto}
+body[data-view=home] .hero h1 .ink-word{display:inline-block!important}
+body[data-view=home] .hero h1 span:not(.ink-word){display:block}
+body[data-view=home] .hero h1 em{display:block}
+@media(max-width:760px){.ink-paths path{stroke-width:1.55}}
+@media(max-width:760px){.ink-pen{width:107px}}
+@media(prefers-reduced-motion:reduce){.ink-pen.ink-pen-capping .ink-pen-cap{animation-duration:.01ms}}
+
+
+/* Keep the two hero columns separate when the desktop preview is narrow. */
+@media (min-width:761px) and (max-width:1100px){
+  body[data-view=home] .hero-copy .intro{max-width:min(470px,43vw)}
+  html[dir=rtl] body[data-view=home] .hero-copy .intro{max-width:min(410px,43vw)}
+  body[data-view=home] .hero-actions{max-width:44vw;gap:10px}
+  body[data-view=home] .hero-actions .button{padding-inline:12px}
+  html[dir=rtl] body[data-view=home] .hero-actions .button{font-size:20px}
+  body[data-view=home] .hero-media .hero-image{
+    width:64%;height:auto;aspect-ratio:1324/1188;
+    top:clamp(170px,18vw,198px);bottom:auto;
+  }
+  html[dir=ltr] body[data-view=home] .hero-media .hero-image{right:-8%}
+  html[dir=rtl] body[data-view=home] .hero-media .hero-image{left:-8%;right:auto}
+  body[data-view=home] .hero-portrait{height:100%;object-position:center bottom}
+}
+
+/* Keep the final loop clear of the surrounding copy and the signature. */
+body[data-view=home] .contact .eyebrow{margin-bottom:26px}
+body[data-view=home] #contact-title{padding-inline:12px;margin-bottom:28px}
+
+
+@media print{.ink-word{clip-path:none!important}.ink-paths,.ink-pen,.ink-signature-slot{display:none!important}}
+
+@media (prefers-reduced-motion: no-preference) {
+  body[data-view="home"] .project { position: relative; isolation: isolate; }
+  body[data-view="home"] .project::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at var(--ink-source, 75%) 45%, var(--project-tint, #3a5593), transparent 72%);
+    transform: scale(.65);
+    transition: opacity .65s, transform .95s cubic-bezier(.2, .7, .25, 1);
+  }
+  body[data-view="home"] .project.is-ink-active::before { opacity: .65; transform: scale(1); }
+}
+
+html[dir] body[data-view=home].ink-keyboard .ink-word { clip-path: none; }
+.ink-pen { z-index: 30; }
