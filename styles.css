@@ -461,3 +461,32 @@ html{scroll-padding-top:112px}
   .button, .contact-socials a { transition: none; }
   .button:hover, .contact-socials a:hover { transform: none; }
 }
+
+/* Preserve Rasley's original outlines beyond the font's ascent and side bearings. */
+.script-art {
+  display: inline-block;
+  font: inherit;
+  white-space: nowrap;
+  -webkit-text-fill-color: transparent;
+}
+.script-art > i {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.script-art > i > svg {
+  position: absolute;
+  max-width: none;
+  overflow: visible;
+  fill: currentColor;
+  stroke: none;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  html[dir=ltr] .hero-copy .eyebrow { margin-bottom: 1.65em; }
+  html[dir=ltr] .process > h2, html[dir=ltr] #work-title {
+    padding-inline-start: max(0px, .68em - 3vw);
+  }
+}

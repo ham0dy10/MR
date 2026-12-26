@@ -133,7 +133,11 @@
     '.about-facts > section', '.case-visual', '.case-section',
     '.case-aside > section', '.case-next', '.contact-intro', '.contact-socials',
     '.footer-bottom'
-  ].join(',')));
+  ].join(','))).filter(element => {
+    // The pen needs final, untransformed positions for its headings.
+    return document.body.dataset.view !== 'home' ||
+      !element.matches('h1, h2, .project h3, .contact-intro');
+  });
   let observer;
   const reveal = element => {
     element.classList.remove('motion-pending');

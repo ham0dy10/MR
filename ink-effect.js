@@ -55,13 +55,16 @@
   }
 
   function scrollThreshold(){
-    return lastScrollY+viewport.clientHeight*.70;
+    return lastScrollY+viewport.clientHeight*.72;
+  }
+
+  function headingInReach(group){
+    const visibleHeight=window.visualViewport?.height||viewport.clientHeight;
+    return group.metrics[0].ink.top<=lastScrollY+visibleHeight*.89;
   }
 
   function contactInReach(){
-    if(rtl)return groups.at(-1).start.y<=scrollThreshold();
-    const visibleHeight=window.visualViewport?.height||viewport.clientHeight;
-    return atPageEnd()||groups.at(-1).metrics[0].rect.y<=lastScrollY+visibleHeight*.88;
+    return atPageEnd()||headingInReach(groups.at(-1));
   }
   const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
   const motionAllowed=()=>!reduced.matches;
@@ -72,11 +75,17 @@
       while(walker.nextNode())texts.push(walker.currentNode);
       const words=[];
       for(const text of texts){
+        const art=text.parentElement.closest('.script-art');
+        if(art){
+          art.classList.add('ink-word');
+          words.push(art);
+          continue;
+        }
         const replacement=document.createDocumentFragment();
         for(const part of text.textContent.split(/(\s+)/)){
           if(!part)continue;
           if(/^\s+$/.test(part)){replacement.append(document.createTextNode(part));continue;}
-          const span=document.createElement('span');span.className='ink-word';span.textContent=part;span.style.setProperty('--ink-visible','1');replacement.append(span);words.push(span);
+          const span=document.createElement('span');span.className='ink-word';span.textContent=part;replacement.append(span);words.push(span);
         }
         text.replaceWith(replacement);
       }
@@ -85,34 +94,70 @@
   }
   function sampleWord(element){
     const rect=docRect(element),style=getComputedStyle(element);
-    const w=Math.max(1,Math.ceil(rect.w)),h=Math.max(1,Math.ceil(rect.h));
-    const scale=.5, sampleWidth=Math.ceil(w*scale), sampleHeight=Math.ceil(h*scale);
-    wordCanvas.width=sampleWidth;wordCanvas.height=sampleHeight;
     const context=wordContext;
-    context.scale(scale,scale);
-    context.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    context.direction=rtl?'rtl':'ltr';context.textAlign=rtl?'right':'left';context.textBaseline='alphabetic';
+    const font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+    context.font=font;
+    context.textAlign=rtl?'right':'left';
+    context.direction=rtl?'rtl':'ltr';
     const metric=context.measureText(element.textContent);
-    const asc=metric.fontBoundingBoxAscent||metric.actualBoundingBoxAscent||h*.65;
-    const desc=metric.fontBoundingBoxDescent||metric.actualBoundingBoxDescent||h*.15;
-    const baseline=(h-asc-desc)/2+asc;
-    context.fillStyle='#fff';context.fillText(element.textContent,rtl?w:0,baseline);
-    const pixels=context.getImageData(0,0,sampleWidth,sampleHeight).data;const profile=[];let last=clamp(baseline-h*.2,0,h-1);
-    for(let x=0;x<sampleWidth;x++){
+    const asc=metric.fontBoundingBoxAscent||metric.actualBoundingBoxAscent;
+    const desc=metric.fontBoundingBoxDescent||metric.actualBoundingBoxDescent;
+    const baseline=(rect.h+asc-desc)/2;
+    const anchor=rtl?rect.w:0;
+    const svg=element.querySelector('svg');
+    const art=svg && docRect(svg);
+    const ink=art ? {left:art.x,right:art.x+art.w,top:art.y,bottom:art.y+art.h} : {
+      left:rect.x+anchor-metric.actualBoundingBoxLeft,
+      right:rect.x+anchor+metric.actualBoundingBoxRight,
+      top:rect.y+baseline-metric.actualBoundingBoxAscent,
+      bottom:rect.y+baseline+metric.actualBoundingBoxDescent
+    };
+    const scale=.5;
+    const width=Math.max(1,Math.ceil((ink.right-ink.left)*scale));
+    const height=Math.max(1,Math.ceil((ink.bottom-ink.top)*scale));
+    wordCanvas.width=width;
+    wordCanvas.height=height;
+    context.scale(scale,scale);
+    if(svg){
+      const box=svg.viewBox.baseVal;
+      context.scale(art.w/box.width,art.h/box.height);
+      context.translate(-box.x,-box.y);
+      context.fill(new Path2D(svg.querySelector('path').getAttribute('d')));
+    }else{
+      context.font=font;
+      context.direction=rtl?'rtl':'ltr';
+      context.textAlign=rtl?'right':'left';
+      context.fillText(element.textContent,rect.x+anchor-ink.left,rect.y+baseline-ink.top);
+    }
+    const pixels=context.getImageData(0,0,width,height).data;
+    const profile=[];
+    let last=(ink.bottom-ink.top)/2;
+    for(let x=0;x<width;x++){
       let sum=0,count=0;
-      for(let y=0;y<sampleHeight;y++){const a=pixels[(y*sampleWidth+x)*4+3];if(a>48){sum+=y*a;count+=a;}}
+      for(let y=0;y<height;y++){
+        const alpha=pixels[(y*width+x)*4+3];
+        sum+=y*alpha;
+        count+=alpha;
+      }
       if(count)last=sum/count/scale;
       profile.push(last);
     }
-    const smooth=profile.map((_,i)=>{let s=0,n=0;for(let k=Math.max(0,i-1);k<=Math.min(sampleWidth-1,i+1);k++){s+=profile[k];n++;}return s/n;});
-    const anchor=rtl?w:0;
-    const ink={left:rect.x+anchor-metric.actualBoundingBoxLeft,right:rect.x+anchor+metric.actualBoundingBoxRight,top:rect.y+baseline-metric.actualBoundingBoxAscent,bottom:rect.y+baseline+metric.actualBoundingBoxDescent};
-    return{element,rect,ink,profile:smooth,w:sampleWidth,duration:clamp(rect.w*(groups[0]?.words.includes(element)?5:3.2),230,1250)};
+    const radius=Math.max(2,Math.round(parseFloat(style.fontSize)/14));
+    const smooth=profile.map((_,i)=>{
+      const from=Math.max(0,i-radius),to=Math.min(width,i+radius+1);
+      let sum=0;
+      for(let k=from;k<to;k++)sum+=profile[k];
+      return sum/(to-from);
+    });
+    const speed=groups[0].words.includes(element)?4.1:2.65;
+    return {element,rect,ink,profile:smooth,duration:clamp((ink.right-ink.left)*speed,145,1100)};
   }
   function pointFor(word,p){
-    const q=clamp(p);const physical=rtl?1-q:q;
-    const ix=clamp(Math.round(physical*(word.w-1)),0,word.w-1);
-    return{x:word.rect.x+word.rect.w*physical,y:word.rect.y+word.profile[ix]};
+    const physical=rtl?1-clamp(p):clamp(p);
+    const index=physical*(word.profile.length-1);
+    const i=Math.floor(index);
+    const y=word.profile[i]+(word.profile[Math.ceil(index)]-word.profile[i])*(index-i);
+    return {x:word.ink.left+(word.ink.right-word.ink.left)*physical,y:word.ink.top+y};
   }
   function drawPath(d,type='line'){
     const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.classList.add(type==='circle'?'ink-circle':type==='signature'?'ink-signature':'ink-trail');overlay.append(path);
@@ -129,6 +174,24 @@
     }
     return d;
   }
+  // Ease into and out of each bend along the adjoining strokes.
+  function handStroke(points, radius){
+    const first=points[0], last=points.at(-1);
+    let path='M'+first.x+','+first.y;
+    function toward(corner, neighbor, reach){
+      const dx=neighbor.x-corner.x, dy=neighbor.y-corner.y;
+      const fraction=Math.min(.49,reach/(Math.hypot(dx,dy)||1));
+      return (corner.x+dx*fraction)+','+(corner.y+dy*fraction);
+    }
+    for(let i=1;i<points.length-1;i++){
+      const corner=points[i];
+      const before=toward(corner,points[i-1],radius);
+      const after=toward(corner,points[i+1],radius*1.16);
+      path+=' L'+before+' Q'+corner.x+','+corner.y+' '+after;
+    }
+    return path+' L'+last.x+','+last.y;
+  }
+
   function connect(a,b,group,toCircle=false,nextGroup=null){
     const mobile=site.clientWidth<=760;
     const inset=toCircle||mobile?7:16;
@@ -151,11 +214,26 @@
       const nextGutter=nextSide==='right'?site.clientWidth-12:12;
       const targetTop=targetProject?docRect(targetProject).y:docRect(nextGroup.heading).y-26;
       const sourceBottom=sourceProject?docRect(sourceProject).y+docRect(sourceProject).h:leave;
-      const crossing=Math.max(leave+26,Math.min(targetTop-10,sourceBottom+12));
-      const approach=nextGroup.metrics[0].rect.y-9;
-      const pts=[a,{x:a.x,y:leave},{x:gutter,y:leave+8},{x:gutter,y:crossing},
-        {x:nextGutter,y:crossing+5},{x:nextGutter,y:approach},{x:b.x,y:approach},b];
-      d=softCurve(pts);
+      const crossing=Math.max(leave+10,Math.min(targetTop-12,sourceBottom+12));
+      const approach=Math.min(nextGroup.metrics[0].ink.top-7,b.y-12);
+      const radius=mobile?25:42;
+      const route=[a,{x:a.x,y:leave},{x:gutter,y:leave+5}];
+      if(group.side===nextSide || mobile){
+        const middle=(leave+b.y)/2;
+        route.push({x:gutter+inward*2*drift,y:middle},
+                   {x:gutter,y:b.y-2});
+      }else{
+        const y=Math.min(crossing,approach-20);
+        // Leave room for the turn even in the short gap above the first card.
+        const gap=sourceProject?y:Math.min(targetTop-9,Math.max(leave+17,y));
+        route.push({x:gutter,y:gap},
+                   {x:layoutWidth*.53,y:gap-2},
+                   {x:nextGutter,y:gap+1},
+                   {x:nextGutter,y:approach},
+                   {x:b.x,y:approach+2});
+      }
+      route.push(b);
+      d=handStroke(route,radius);
     }else if(toCircle){
       // Meet the outside of the loop without bending back through its text.
       points.push({x:gutter,y:arrive});
@@ -252,10 +330,23 @@
     pageBottom=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
     lastScrollY=scrollPosition();
   }
-  function showWord(word,progress){word.style.setProperty('--ink-visible',String(clamp(progress)));word.classList.toggle('ink-written',progress>=1);}
+  function showWord(word,progress,edge){
+    word.classList.toggle('ink-waiting',progress<=0);
+    word.classList.toggle('ink-writing',progress>0 && progress<1);
+    word.classList.toggle('ink-written',progress>=1);
+    if(progress>0 && progress<1){
+      word.style.setProperty(rtl?'--ink-left':'--ink-right',edge+'px');
+    }
+  }
   function reveal(group){for(const word of group.words)showWord(word,1);}
   function hide(group){for(const word of group.words)showWord(word,0);}
-  function setPath(segment,length){const value=clamp(length,0,segment.length);segment.path.style.strokeDashoffset=segment.length-value;segment.drawn=value;return value;}
+  function setPath(segment,length){
+    const value=clamp(length,0,segment.length);
+    segment.path.classList.toggle('ink-empty',value===0);
+    segment.path.style.strokeDashoffset=segment.length-value;
+    segment.drawn=value;
+    return value;
+  }
   function target(point){targetX=point.x;targetY=point.y;showPen=true;}
   function setPen(dt){
     const x=targetX+bodyOrigin.x-window.scrollX,y=targetY+bodyOrigin.y-window.scrollY;
@@ -285,10 +376,30 @@
   }
   function writeTick(dt){
     const group=groups[current],word=group.metrics[writing.index];
-    if(writing.gap>0){writing.gap=Math.max(0,writing.gap-dt);target(pointFor(word,0));return;}
-    writing.elapsed+=dt;const p=clamp(writing.elapsed/word.duration);
-    if(!writing.revealed)showWord(word.element,p);target(pointFor(word,p));
-    if(p>=1){showWord(word.element,1);writing.index++;writing.elapsed=0;writing.gap=70;if(writing.index>=group.metrics.length)finishWrite();}
+    if(writing.gap>0){
+      writing.gap=Math.max(0,writing.gap-dt);
+      const t=1-writing.gap/writing.travel;
+      const from=writing.from,to=pointFor(word,0);
+      target({x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t-8*Math.sin(Math.PI*t)});
+      return;
+    }
+    writing.elapsed+=dt;
+    const p=clamp(writing.elapsed/word.duration);
+    const nib=pointFor(word,p);
+    if(!writing.revealed){
+      const edge=rtl?nib.x-word.rect.x:word.rect.x+word.rect.w-nib.x;
+      showWord(word.element,p,edge);
+    }
+    target(nib);
+    if(p>=1){
+      writing.index++;
+      if(writing.index>=group.metrics.length){finishWrite();return;}
+      const next=pointFor(group.metrics[writing.index],0);
+      writing.elapsed=0;
+      writing.from=nib;
+      writing.travel=clamp(Math.hypot(next.x-nib.x,next.y-nib.y)*.58,50,215);
+      writing.gap=writing.travel;
+    }
   }
   function lengthAtY(segment,y){
     const samples=segment.samples;let lo=0,hi=samples.length-1;
@@ -303,21 +414,20 @@
     // A quick swipe can pass a heading before its writing animation finishes.
     if(phase!=='write'&&phase!=='line')return;
     const top=window.scrollY;
-    while(current<groups.length-1&&groups[current+1].end.y<top-30){
+    while(current<groups.length-2&&groups[current+1].end.y<top+viewport.clientHeight*.18){
       reveal(groups[current]);setPath(segments[current],segments[current].length);current++;reveal(groups[current]);writing=null;phase='line';pathLength=0;cursorLength=0;
     }
-    if(current===groups.length-1&&phase==='line'){pathLength=0;target(groups[current].end);liftTo(circle.path.getPointAtLength(0),'circle',230);return;}
     if(phase==='write'&&groups[current].end.y<top-35)finishWrite();
   }
   function lineTick(dt){
     const segment=segments[current],next=groups[current+1];
     const threshold=scrollThreshold();
-    const reachedNext=current+1===groups.length-1?contactInReach():next.start.y<=threshold;
+    const reachedNext=current+1===groups.length-1?contactInReach():headingInReach(next);
     // After a heading, the forward stroke begins at the final word.
     // Upward scrolling is handled by the reverse controller.
-    const reached=threshold<groups[current].end.y?0:reachedNext?segment.length:lengthAtY(segment,threshold);
+    const reached=reachedNext?segment.length:threshold<groups[current].end.y?0:lengthAtY(segment,threshold);
     const wanted=Math.max(cursorLength,reached);
-    const easing=1-Math.exp(-dt/125);
+    const easing=1-Math.exp(-dt/(reachedNext?69:115));
     cursorLength+=(wanted-cursorLength)*easing;
     if(Math.abs(wanted-cursorLength)<.8)cursorLength=wanted;
     pathLength=setPath(segment,Math.max(pathLength,cursorLength));
@@ -369,9 +479,10 @@
   }
 
   function beginReverse(destination){
+    if(phase==='lift'&&lift?.nextPhase==='contact-write'&&contactInReach())return;
     const last=groups.length-1;
     const finalDrawn=current===last||phase==='cap'||phase==='park'||phase==='done';
-    if(!rtl&&finalDrawn&&contactInReach())return;
+    if(finalDrawn&&contactInReach())return;
     if(!finalDrawn&&current===destination.index&&phase==='line'&&cursorLength<=destination.length+.8)return;
     if(!finalDrawn&&current<destination.index)return;
     if(!finalDrawn&&current===destination.index&&phase==='write')return;
@@ -548,13 +659,22 @@
       console.error('Portfolio ink effect could not initialize',error);
     }
   }
+  // Reserve the final line boxes before font loading, then measure them once.
+  makeRuns();
+  if(motionAllowed())groups.forEach(hide);
+  const fallback=setTimeout(()=>{
+    groups.forEach(reveal);
+    site.classList.add('ink-keyboard');
+  },3500);
   Promise.resolve(document.fonts?.ready).then(()=>{
-    makeRuns();ready=true;safelyReset();
+    clearTimeout(fallback);
+    ready=true;
+    safelyReset();
   });
   window.addEventListener('scroll',()=>{
     const y=scrollPosition();
     if(Math.abs(y-lastScrollY)>.1){
-      goingUp=y<lastScrollY&&(rtl||y<pageBottom-4);
+      goingUp=y<lastScrollY&&y<pageBottom-4;
       if(!goingUp&&phase==='rewind')resumeForward();
       lastScrollY=y;
     }
