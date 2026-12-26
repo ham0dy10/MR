@@ -108,6 +108,9 @@ html[dir=rtl] .footer-socials a[href^="mailto:"]{font-size:21px}
 
 /* Compact persistent navigation, portrait clearance and the new English typography. */
 :root{--sans:Georgia,'Times New Roman',serif;--serif:"Rasley Heights",Georgia,serif}
+@supports (-webkit-touch-callout: none) {
+  html[dir=ltr] { --serif: "Snell Roundhand", Georgia, serif; }
+}
 html{scroll-padding-top:130px}
 .site-header,body:not([data-view="home"]) .site-header{
  position:fixed;z-index:40;inset:18px auto auto 50%;transform:translateX(-50%);
@@ -130,9 +133,9 @@ html{scroll-padding-top:130px}
 .hero-image,html[dir=rtl] .hero-image{top:130px;bottom:0;padding:0 12px;width:56%;height:auto;min-height:0}
 .hero-portrait{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center bottom}
 body:not([data-view="home"]) main{padding-top:125px}
-html[dir=ltr] .hero h1{font:400 clamp(82px,8.7vw,112px)/1.12 "Rasley Heights",Georgia,serif;letter-spacing:0;margin-bottom:25px}
+html[dir=ltr] .hero h1{font:400 clamp(82px,8.7vw,112px)/1.12 var(--serif);letter-spacing:0;margin-bottom:25px}
 html[dir=ltr] .hero h1 em{font-style:normal;letter-spacing:0;line-height:1.1}
-html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3{font-family:"Rasley Heights",Georgia,serif;font-weight:400;letter-spacing:0;line-height:1.25}
+html[dir=ltr] h1,html[dir=ltr] h2,html[dir=ltr] h3{font-family:var(--serif);font-weight:400;letter-spacing:0;line-height:1.25}
 html[dir=ltr] .section-heading h2{font-size:clamp(52px,5.4vw,70px);line-height:1.05}
 html[dir=ltr] .section-heading h2 em{line-height:1.1;font-style:normal}
 html[dir=ltr] .page-heading h1,html[dir=ltr] .services-home .page-heading h2{font-size:clamp(48px,5.2vw,68px);line-height:1.2}

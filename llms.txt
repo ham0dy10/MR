@@ -4,11 +4,11 @@
 
 Mohammed studied Computer Science at the University of Technology in Baghdad (2021–2025). He ranked fifth in his department and earned an overall grade of 77.928%.
 
-He has basic Python skills and hands-on project experience with Flask and SQLite. His other areas include web development, computer networking, IT support, and connectivity troubleshooting.
+Mohammed is a programmer from Iraq seeking job opportunities, with hands-on practice in IT support and computer networks. He builds responsive websites and web apps using JavaScript, Python, and Flask, and has basic Python skills and practical experience with Flask and SQLite.
 
-Credentials highlighted here: CS50x: Introduction to Computer Science (Harvard University), Introduction to Cybersecurity (Cisco Networking Academy), and Information Technology Fundamentals (IBM SkillsBuild).
+درس محمد رياض علوم الحاسوب في الجامعة التكنولوجية ببغداد (2021–2025)، وحصل على المرتبة الخامسة على القسم بمعدل 77.928%.
 
-الموقع الشخصي لمحمد رياض، خريج علوم الحاسوب من الجامعة التكنولوجية في بغداد. يهتم بدعم تقنية المعلومات وشبكات الحاسوب، ويطوّر مواقع وتطبيقات ويب. معلومات الدراسة والمشاريع والشهادات متاحة بالعربية والإنجليزية.
+محمد مبرمج من العراق يبحث عن فرصة عمل، ولديه تدريب عملي في دعم تقنية المعلومات وشبكات الحاسوب. يبني مواقع متجاوبة وتطبيقات ويب باستخدام JavaScript وPython وFlask، ولديه معرفة أساسية بـPython وخبرة عملية باستخدام Flask وSQLite.
 
 ## Portfolio
 
@@ -20,6 +20,52 @@ Credentials highlighted here: CS50x: Introduction to Computer Science (Harvard U
 - [معرض الشهادات](https://mr.is-a.dev/ar/about/#certificates)
 - [All projects](https://mr.is-a.dev/projects/)
 - [جميع المشاريع](https://mr.is-a.dev/ar/projects/)
+
+## Certificates | الشهادات
+
+The gallery displays 25 certificates. See the [English gallery](https://mr.is-a.dev/about/#certificates) or [معرض الشهادات بالعربية](https://mr.is-a.dev/ar/about/#certificates).
+
+يعرض المعرض 25 شهادة. تصفّح [المعرض بالعربية](https://mr.is-a.dev/ar/about/#certificates) أو [بالإنجليزية](https://mr.is-a.dev/about/#certificates).
+
+### IT & technical support | دعم تقنية المعلومات
+
+- Information Technology Fundamentals / أساسيات تقنية المعلومات — IBM (2026-12)
+- Support a Customer with a Network Issue / مساعدة عميل في حل مشكلة في الشبكة — IBM SkillsBuild (2026-12)
+- Support Basics / أساسيات دعم تقنية المعلومات — IBM SkillsBuild (2026-12)
+- Troubleshooting for Hardware, Networks, and Software / استكشاف مشكلات الأجهزة والشبكات والبرمجيات وإصلاحها — IBM SkillsBuild (2026-12)
+- Your Future in IT Support: The Job Landscape / مستقبلك في دعم تقنية المعلومات: فرص العمل — IBM SkillsBuild (2026-12)
+
+### Networking & cybersecurity | الشبكات والأمن السيبراني
+
+- Security Basics / أساسيات الأمن — IBM SkillsBuild (2026-12)
+- Computer Networking Basics: How Computers Communicate / أساسيات شبكات الحاسوب: كيف تتواصل الحواسيب — IBM SkillsBuild (2026-10)
+- Introduction to Cybersecurity / مقدمة في الأمن السيبراني — Cisco Networking Academy (2026-09)
+- Networking Basics / أساسيات الشبكات — Cisco Networking Academy (2026-08)
+
+### Computer science & development | علوم الحاسوب والتطوير
+
+- Computing from Past to Present / الحوسبة من الماضي إلى الحاضر — IBM SkillsBuild (2026-11)
+- Computer Basics / أساسيات الحاسوب — IBM SkillsBuild (2026-10)
+- CS50x: Introduction to Computer Science / CS50x: مقدمة في علوم الحاسوب — Harvard University (2026-09)
+- Programming Course / دورة البرمجة — IOV Organization (2025-09)
+
+### Artificial intelligence | الذكاء الاصطناعي
+
+- AI for All / الذكاء الاصطناعي للجميع — UAE Codes (UAE Codes Day) (2026-11)
+- Claude Code 101 / أساسيات Claude Code (101) — Anthropic (2026-08)
+- Introduction to Claude Cowork / مقدمة في Claude Cowork — Anthropic (2026-08)
+- Prompt Engineering for Developing Laravel Applications Using Claude and ChatGPT / هندسة الأوامر لتطوير تطبيقات Laravel باستخدام Claude وChatGPT — College of Computer Science, University of Technology (2026-08)
+- AI Fluency: AI Capabilities & Limitations / الطلاقة في الذكاء الاصطناعي: القدرات والحدود — Anthropic (2026-07)
+- AI Fluency: Framework & Foundations / الطلاقة في الذكاء الاصطناعي: الإطار والأسس — Anthropic (2026-07)
+- Claude 101 / أساسيات Claude (101) — Anthropic (2026-06)
+- One Million Prompters / مليون مستخدم لهندسة الأوامر — Dubai Future Foundation (2026-01)
+
+### Design & professional skills | التصميم والمهارات المهنية
+
+- McKinsey.org Forward Program / برنامج Forward من McKinsey.org — McKinsey & Company (2026-12)
+- Microsoft Word for Beginners / مايكروسوفت وورد للمبتدئين — M3aarf منصة معارف (2026-06)
+- Word for Beginners / وورد للمبتدئين — Cursa - Cursos Online (2026-06)
+- Building Graphic Design Careers / بناء المسار المهني في التصميم الجرافيكي — Makers of Baghdad (2026-05)
 
 ## Project case studies in English
 
@@ -35,10 +81,10 @@ Credentials highlighted here: CS50x: Introduction to Computer Science (Harvard U
 ## دراسات المشاريع بالعربية
 
 - [نظام الإرشاد الأكاديمي](https://mr.is-a.dev/ar/projects/academic-advising-system/): مساحة عمل مشتركة للإرشاد الأكاديمي والخطط الدراسية وسجلات الطلبة والمواعيد.
-- [UniQuestion](https://mr.is-a.dev/ar/projects/uniquestion/): منصّة للأسئلة الجامعية والتدريب، تساعد على الدراسة والمراجعة المركّزة.
+- [UniQuestion](https://mr.is-a.dev/ar/projects/uniquestion/): بنك للأسئلة الجامعية ومنصّة للتدرّب عليها من أجل الدراسة والمراجعة المركّزة.
 - [VocabFlow](https://mr.is-a.dev/ar/projects/vocabflow/): تطبيق لتعلّم مفردات الإنجليزية للناطقين بالعربية، مع المراجعة المتباعدة والتدريب على الجمل والاختبارات ومتابعة التقدّم.
 - [دليل المجلات الأكاديمية](https://mr.is-a.dev/ar/projects/journal-indexing-web-app/): دليل مصنّف للمجلات الأكاديمية، يتضمّن البحث ومعلومات كل مجلة.
 - [مقهى بن العرب](https://mr.is-a.dev/ar/projects/cafe-bun-alarab/): نموذج لموقع مقهى وقائمة إلكترونية، بهوية بصرية دافئة وواضحة.
-- [Pizza Lab](https://mr.is-a.dev/ar/projects/pizza-lab/): تصوّر لموقع مطعم وقائمة إلكترونية، يعتمد على صور الطعام وعرض المحتوى بوضوح.
+- [Pizza Lab](https://mr.is-a.dev/ar/projects/pizza-lab/): تصوّر لصفحة رئيسية لمطعم وقائمة طعام رقمية، تبرز فيهما صور الأطباق.
 - [Bella Pasta](https://mr.is-a.dev/ar/projects/bella-pasta/): تصوّر لموقع مطعم مستوحى من الطابع الإيطالي، يركّز على الطعام والأجواء واستكشاف القائمة.
 - [Skyora](https://mr.is-a.dev/ar/projects/skyora/): لوحة طقس بالعربية والإنجليزية تعرض الحالة الحالية والتوقعات وتتيح استكشاف الطقس على كرة أرضية ثلاثية الأبعاد.

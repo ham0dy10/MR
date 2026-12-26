@@ -20,10 +20,21 @@
     calendar: "gregory",
     numberingSystem: "latn"
   });
+  const englishMonth = new Intl.DateTimeFormat("en", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+    calendar: "gregory",
+    numberingSystem: "latn"
+  });
   const numberFormatter = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
 
   function displayDate(value) {
     if (value.length === 4) return value;
+    if (value.length === 7) {
+      const [year, month] = value.split("-");
+      return arabic ? month + "/" + year : englishMonth.format(new Date(value + "-01T00:00:00Z"));
+    }
     if (arabic) {
       // Assemble the numeric date without the direction marks added by Intl.
       const [year, month, day] = value.split("-");
@@ -168,15 +179,17 @@
 
   const studio = exhibit.querySelector(".cert-studio");
   const world = studio.querySelector(".cert-world");
+  const floor = studio.querySelector(".cert-floor");
   const detailsTitle = studio.querySelector(".cert-title");
   const caption = studio.querySelector(".cert-caption");
-  const chapter = studio.querySelector(".cert-chapter");
+  const categoryIndex = studio.querySelector(".cert-category-index");
   const lastStop = stops.length - 1;
   const scrollPerStop = 156;
   const scrollLength = lastStop * scrollPerStop;
   let active = -1;
   let camera = 0;
   let startY = 0;
+  let staticStop = 0;
   let layout;
   let frameId = 0;
   let lastTime = 0;
@@ -196,11 +209,47 @@
     return frame;
   });
 
+  const categoryLabels = {
+    development: copy("Programming", "البرمجة"),
+    network: copy("Networks", "الشبكات"),
+    ai: copy("AI", "الذكاء الاصطناعي"),
+    support: copy("IT Support", "الدعم"),
+    professional: copy("Skills", "المهارات")
+  };
+  const categoryLinks = new Map();
+  for (const group of groups) {
+    const first = stops.findIndex(stop => stop.group === group);
+    if (first < 0) continue;
+    const shortLabel = categoryLabels[group.id];
+    const control = makeButton(shortLabel || title(group), "cert-category-link");
+    if (shortLabel) {
+      control.title = title(group);
+      control.setAttribute("aria-label", shortLabel + " — " + title(group));
+    }
+    control.addEventListener("click", () => jumpToStop(first));
+    categoryLinks.set(group, control);
+    categoryIndex.append(control);
+  }
+
+  function jumpToStop(stop) {
+    if (reducedMotion.matches) {
+      staticStop = stop;
+    } else {
+      window.scrollTo({ top: startY + stop * scrollPerStop, behavior: "instant" });
+    }
+    camera = stop;
+    lastTime = 0;
+    showStop(stop);
+    requestRender();
+  }
+
   function measureCorridor() {
     const width = studio.clientWidth;
     const height = studio.clientHeight;
-    const stickyTop = parseFloat(getComputedStyle(studio).top) || 0;
-    startY = exhibit.getBoundingClientRect().top + window.scrollY - stickyTop;
+    const inset = reducedMotion.matches
+      ? getComputedStyle(document.documentElement).scrollPaddingTop
+      : getComputedStyle(studio).top;
+    startY = exhibit.getBoundingClientRect().top + window.scrollY - (parseFloat(inset) || 0);
     if (layout?.width !== width || layout?.height !== height) {
       const narrow = width <= 680;
       const perspective = narrow ? width * .88 : Math.min(950, Math.max(505, width * .52));
@@ -255,7 +304,10 @@
     frames[active].classList.add("is-current");
 
     const { card, group } = stops[active];
-    chapter.textContent = title(group);
+    for (const [category, control] of categoryLinks) {
+      if (category === group) control.setAttribute("aria-current", "location");
+      else control.removeAttribute("aria-current");
+    }
     detailsTitle.textContent = title(card);
     detailsTitle.dir = lang === "ar" ? "rtl" : "ltr";
     detailsTitle.setAttribute("aria-label", copy("Open certificate: ", "افتح الشهادة: ") + title(card));
@@ -265,7 +317,7 @@
   function renderCorridor(time) {
     frameId = 0;
     const previous = camera;
-    const target = reducedMotion.matches ? 0 :
+    const target = reducedMotion.matches ? staticStop :
       Math.min(lastStop, Math.max(0, (window.scrollY - startY) / scrollPerStop));
     const elapsed = lastTime ? Math.min(48, time - lastTime) : 16;
     const settled = reducedMotion.matches || Math.abs(target - camera) < .007;
@@ -273,7 +325,12 @@
     lastTime = settled ? 0 : time;
 
     const stop = Math.round(camera);
-    world.style.transform = `translate3d(0,0,${camera * layout.gap}px)`;
+    const distance = camera * layout.gap;
+    world.style.transform = `translate3d(0,0,${distance}px)`;
+    // Project the same camera distance onto the floor and repeat every tile.
+    const floorDistance = distance * floorPerspective / layout.perspective;
+    const floorPhase = reducedMotion.matches ? 0 : floorDistance % tileDepth;
+    floor.style.setProperty("--floor-phase", `${floorPhase}px`);
     renderVisibleFrames();
     showStop(stop);
 
@@ -287,11 +344,15 @@
   detailsTitle.addEventListener("click", () => openViewer(active, detailsTitle));
   reducedMotion.addEventListener("change", () => {
     intro.classList.remove("mr-building");
-    requestRender();
+    if (reducedMotion.matches) staticStop = Math.max(0, active);
+    measureCorridor();
   });
 
   exhibit.style.setProperty("--travel-length", scrollLength + "px");
   exhibit.hidden = false;
+  const floorStyle = getComputedStyle(floor);
+  const floorPerspective = parseFloat(floorStyle.getPropertyValue("--floor-perspective"));
+  const tileDepth = parseFloat(floorStyle.getPropertyValue("--floor-tile-depth"));
   showStop(0);
   measureCorridor();
   window.addEventListener("scroll", () => {

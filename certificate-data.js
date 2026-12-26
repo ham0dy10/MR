@@ -14,7 +14,7 @@ window.mrCertificateGroups = [
           "ar": "CS50x: مقدمة في علوم الحاسوب"
         },
         "issuer": "Harvard University",
-        "date": "2026",
+        "date": "2026-09",
         "editions": 1
       },
       {
@@ -23,8 +23,8 @@ window.mrCertificateGroups = [
           "en": "Programming Course",
           "ar": "دورة البرمجة"
         },
-        "issuer": "",
-        "date": "",
+        "issuer": "IOV Organization",
+        "date": "2025-09",
         "editions": 1
       },
       {
@@ -109,20 +109,20 @@ window.mrCertificateGroups = [
         "id": "one-million-prompters",
         "title": {
           "en": "One Million Prompters",
-          "ar": "مليون خبير لأوامر الذكاء الاصطناعي"
+          "ar": "مليون مستخدم لهندسة الأوامر"
         },
         "issuer": "Dubai Future Foundation",
-        "date": "",
+        "date": "2026-01",
         "editions": 1
       },
       {
         "id": "claude-code",
         "title": {
           "en": "Claude Code 101",
-          "ar": "مدخل إلى Claude Code"
+          "ar": "أساسيات Claude Code (101)"
         },
         "issuer": "Anthropic",
-        "date": "",
+        "date": "2026-08",
         "editions": 1
       },
       {
@@ -131,8 +131,8 @@ window.mrCertificateGroups = [
           "en": "AI for All",
           "ar": "الذكاء الاصطناعي للجميع"
         },
-        "issuer": "UAE Codes Day",
-        "date": "2026-10-29",
+        "issuer": "UAE Codes (UAE Codes Day)",
+        "date": "2026-11",
         "editions": 1
       },
       {
@@ -141,7 +141,7 @@ window.mrCertificateGroups = [
           "en": "Prompt Engineering for Developing Laravel Applications Using Claude and ChatGPT",
           "ar": "هندسة الأوامر لتطوير تطبيقات Laravel باستخدام Claude وChatGPT"
         },
-        "issuer": "University of Technology",
+        "issuer": "College of Computer Science, University of Technology",
         "date": "2026-08-23",
         "editions": 1
       },
@@ -152,7 +152,7 @@ window.mrCertificateGroups = [
           "ar": "الطلاقة في الذكاء الاصطناعي: الإطار والأسس"
         },
         "issuer": "Anthropic",
-        "date": "",
+        "date": "2026-07",
         "editions": 1
       },
       {
@@ -162,7 +162,7 @@ window.mrCertificateGroups = [
           "ar": "الطلاقة في الذكاء الاصطناعي: القدرات والحدود"
         },
         "issuer": "Anthropic",
-        "date": "",
+        "date": "2026-07",
         "editions": 1
       },
       {
@@ -172,17 +172,17 @@ window.mrCertificateGroups = [
           "ar": "مقدمة في Claude Cowork"
         },
         "issuer": "Anthropic",
-        "date": "",
+        "date": "2026-08",
         "editions": 1
       },
       {
         "id": "claude",
         "title": {
           "en": "Claude 101",
-          "ar": "مدخل إلى Claude"
+          "ar": "أساسيات Claude (101)"
         },
         "issuer": "Anthropic",
-        "date": "",
+        "date": "2026-06",
         "editions": 1
       }
     ]
@@ -191,7 +191,7 @@ window.mrCertificateGroups = [
     "id": "support",
     "title": {
       "en": "IT & technical support",
-      "ar": "تقنية المعلومات والدعم الفني"
+      "ar": "دعم تقنية المعلومات"
     },
     "cards": [
       {
@@ -200,7 +200,7 @@ window.mrCertificateGroups = [
           "en": "Information Technology Fundamentals",
           "ar": "أساسيات تقنية المعلومات"
         },
-        "issuer": "IBM SkillsBuild",
+        "issuer": "IBM",
         "date": "2026-12-11",
         "editions": 1
       },
@@ -208,7 +208,7 @@ window.mrCertificateGroups = [
         "id": "support-basics",
         "title": {
           "en": "Support Basics",
-          "ar": "أساسيات الدعم الفني"
+          "ar": "أساسيات دعم تقنية المعلومات"
         },
         "issuer": "IBM SkillsBuild",
         "date": "2026-12-04",
@@ -238,7 +238,7 @@ window.mrCertificateGroups = [
         "id": "it-careers",
         "title": {
           "en": "Your Future in IT Support: The Job Landscape",
-          "ar": "مستقبلك في الدعم الفني: فرص العمل"
+          "ar": "مستقبلك في دعم تقنية المعلومات: فرص العمل"
         },
         "issuer": "IBM SkillsBuild",
         "date": "2026-12-11",
@@ -256,10 +256,10 @@ window.mrCertificateGroups = [
       {
         "id": "forward",
         "title": {
-          "en": "Forward",
-          "ar": "برنامج Forward"
+          "en": "McKinsey.org Forward Program",
+          "ar": "برنامج Forward من McKinsey.org"
         },
-        "issuer": "McKinsey.org",
+        "issuer": "McKinsey & Company",
         "date": "2026-12-07",
         "editions": 1
       },
@@ -269,7 +269,7 @@ window.mrCertificateGroups = [
           "en": "Building Graphic Design Careers",
           "ar": "بناء المسار المهني في التصميم الجرافيكي"
         },
-        "issuer": "Mahara / Makers of Baghdad",
+        "issuer": "Makers of Baghdad",
         "date": "2026-05-11",
         "editions": 1
       },
@@ -279,8 +279,8 @@ window.mrCertificateGroups = [
           "en": "Microsoft Word for Beginners",
           "ar": "مايكروسوفت وورد للمبتدئين"
         },
-        "issuer": "M3aarf",
-        "date": "2026-01-22",
+        "issuer": "M3aarf منصة معارف",
+        "date": "2026-06",
         "editions": 1
       },
       {
@@ -289,8 +289,8 @@ window.mrCertificateGroups = [
           "en": "Word for Beginners",
           "ar": "وورد للمبتدئين"
         },
-        "issuer": "Cursa",
-        "date": "2026-01-18",
+        "issuer": "Cursa - Cursos Online",
+        "date": "2026-06",
         "editions": 1
       }
     ]

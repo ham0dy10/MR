@@ -131,8 +131,9 @@
   overflow: hidden;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr;
-  align-items: center;
+  grid-template-rows: auto auto;
+  align-content: start;
+  row-gap: clamp(8px, 2vh, 20px);
   padding: clamp(13px, 3vh, 24px) max(5%, calc((100vw - 1180px) / 2));
   border-block: 1px solid var(--line);
   background: radial-gradient(ellipse, #213656, #090f20 70%);
@@ -162,7 +163,9 @@
 }
 .cert-floor {
   clip-path: polygon(0 100%, 45% 59%, 55% 59%, 100% 100%);
-  perspective: 160px;
+  --floor-perspective: 160px;
+  --floor-tile-depth: 96px;
+  perspective: var(--floor-perspective);
   perspective-origin: 50% 54.444%;
   background: #111d2d;
   overflow: hidden;
@@ -173,8 +176,8 @@
   bottom: 0;
   left: 50%;
   width: 100%;
-  height: 1500px;
-  transform: translateX(-50%) rotateX(90deg);
+  height: 1692px;
+  transform: translateX(-50%) rotateX(90deg) translateY(var(--floor-phase, 0px));
   transform-origin: 50% 100%;
   background-color: #1a283c;
   background-image:
@@ -183,10 +186,10 @@
     linear-gradient(118deg, #7f98b30d, #0000000b 47%, transparent 71%),
     repeating-linear-gradient(90deg, #36496322 0 50%, #08162614 50% 100%);
   background-size:
-    clamp(68px, 10vw, 155px) 96px,
-    clamp(68px, 10vw, 155px) 96px,
-    clamp(68px, 10vw, 155px) 96px,
-    clamp(136px, 20vw, 310px) 192px;
+    clamp(68px, 10vw, 155px) var(--floor-tile-depth),
+    clamp(68px, 10vw, 155px) var(--floor-tile-depth),
+    clamp(68px, 10vw, 155px) var(--floor-tile-depth),
+    clamp(136px, 20vw, 310px) var(--floor-tile-depth);
 }
 .cert-floor::after {
   content: "";
@@ -239,27 +242,48 @@
   position: relative;
   z-index: 2;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  column-gap: 18px;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
 }
 .cert-studio-header #cert-heading {
   margin: 0;
   color: var(--muted);
   font: 400 clamp(18px, 2.1vw, 28px)/1.1 var(--serif);
 }
-.cert-studio-header .cert-chapter {
-  margin: 0;
-  color: var(--muted);
-  text-align: end;
-  font: 600 clamp(.75rem, 1.25vw, 1rem)/1.25 var(--sans);
+.cert-category-index {
+  display: flex;
+  gap: clamp(5px, .8vw, 12px);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
+.cert-category-link {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  min-block-size: 44px;
+  border: 0;
+  color: #afc0dc;
+  background: transparent;
+  font: 400 clamp(.8rem, 1.1vw, .9rem)/1.25 var(--sans);
+  white-space: nowrap;
+}
+.cert-category-link:hover,
+.cert-category-link[aria-current="location"] {
+  color: var(--ivory);
+  text-decoration: underline;
+  text-underline-offset: .32em;
+}
+.cert-category-link:focus-visible { outline-offset: -2px; }
+html[dir="rtl"] .cert-category-link { font-size: clamp(.92rem, 1.3vw, 1.05rem); }
+
 .cert-details {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  inset-inline: max(15%, calc((100% - 780px) / 2));
-  inset-block-start: clamp(55px, 13.5%, 92px);
+  justify-self: center;
+  width: min(100%, 780px);
   text-align: center;
   pointer-events: none;
   text-shadow: 0 3px 18px #030817, 0 2px 5px #030817;
@@ -377,13 +401,18 @@ html[dir] .cert-details h3 { font-family: var(--sans); letter-spacing: normal; l
   .mr-build-visual { padding-block-start: 12px; max-width: 500px; }
   .mr-build-name { font-size: clamp(40px, 11vw, 66px); }
   .mr-build-cursor.is-copy { --x: 50%; --y: 64%; }
-  .cert-details { inset-inline: 7%; inset-block-start: clamp(55px, 14%, 80px); }
+  .cert-studio-header { display: grid; }
   .cert-details h3 { font-size: clamp(21px, min(5.65vw, 5.5svh), 33px); }
   .mr-about-facts-content { grid-template-columns: minmax(0, 1fr); }
   .mr-education-row, .mr-education-row > * { display: block; }
   .mr-academic-result { margin-block-start: 16px; }
   .cert-view-header, .cert-view-footer { gap: 7px; }
   .cert-view-actions .cert-zoom { padding-inline: 8px; }
+}
+@media (max-width: 360px) {
+  .cert-category-index { gap: 4px; }
+  .cert-category-link { padding-inline: 2px; }
+  html[dir="rtl"] .cert-category-link { font-size: .82rem; }
 }
 @media (max-height: 535px) {
   .cert-exhibit { --studio-height: max(220px, calc(100svh - var(--studio-top))); }
