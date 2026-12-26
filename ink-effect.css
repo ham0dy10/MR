@@ -14,9 +14,13 @@ body[data-view=home] .ink-signature-slot{width:min(190px,70%);height:127px;margi
 .ink-pen.ink-pen-closed .ink-pen-cap{transform:translate(-24%,23%) rotate(180deg);}
 .ink-pen.ink-pen-opening .ink-pen-cap{animation:ink-cap-close .5s cubic-bezier(.24,.75,.23,1) reverse both;}
 @keyframes ink-cap-close{0%{transform:translate(0,0) rotate(0)}19%{transform:translate(8%,-8%) rotate(0)}50%{transform:translate(-5%,-26%) rotate(100deg)}76%{transform:translate(-34%,32%) rotate(180deg)}100%{transform:translate(-24%,23%) rotate(180deg)}}
-body[data-view=home] .ink-word{display:inline-block!important;vertical-align:baseline;white-space:nowrap!important;font:inherit!important;letter-spacing:inherit!important;color:inherit;clip-path:inset(-40% calc((1 - var(--ink-visible,1))*100%) -40% 0);will-change:clip-path}
+body[data-view=home] .ink-word{display:inline-block!important;vertical-align:baseline;white-space:nowrap!important;font:inherit!important;letter-spacing:inherit!important;color:inherit;clip-path:inset(-40% calc((1 - var(--ink-visible,1))*100%) -40% 0)}
 html[dir=rtl] body[data-view=home] .ink-word{clip-path:inset(-40% 0 -40% calc((1 - var(--ink-visible,1))*100%))}
-body[data-view=home] .ink-word.ink-written{clip-path:none!important;will-change:auto}
+html[dir=ltr] body[data-view=home] .ink-word {
+  /* Include the swashes that extend past the text box while the pen writes. */
+  clip-path: inset(-50% calc(100% - var(--ink-visible, 1) * (100% + .4em)) -50% -.4em);
+}
+body[data-view=home] .ink-word.ink-written{clip-path:none!important}
 body[data-view=home] .hero h1 .ink-word{display:inline-block!important}
 body[data-view=home] .hero h1 span:not(.ink-word){display:block}
 body[data-view=home] .hero h1 em{display:block}

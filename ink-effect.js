@@ -40,10 +40,32 @@
   const NS='http://www.w3.org/2000/svg';
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let groups=[],segments=[],circle=null,signature=[],signatureImage=null,signatureMaskId='portfolio-signature-mask',signatureIndex=0,signatureRest=null,signaturePark=null,lift=null,park=null,parkedAngle=null,parkedScale=1,restScale=1,capElapsed=0,current=0,phase='idle',writing=null,pathLength=0,cursorLength=0,targetX=0,targetY=0,penX=0,penY=0,tilt=0,penAngle=rtl?-103:-16,penInitialized=false,showPen=false,ready=false,lastTime=0,frameId=0,resizeTimer=null;
-  let goingUp=false,lastScrollY=window.scrollY,rewind=null;
+  let goingUp=false,lastScrollY=scrollPosition(),rewind=null;
+  let layoutWidth=0, pageBottom=0, bodyOrigin={x:0,y:0}, penWidth=0, penHeight=0;
+  const wordCanvas=document.createElement('canvas');
+  const wordContext=wordCanvas.getContext('2d',{willReadFrequently:true});
+
+  function scrollPosition(){
+    const scroller=document.scrollingElement||viewport;
+    return Math.max(0,Math.min(window.scrollY,scroller.scrollHeight-scroller.clientHeight));
+  }
+
+  function atPageEnd(){
+    return lastScrollY >= pageBottom-4;
+  }
+
+  function scrollThreshold(){
+    return lastScrollY+viewport.clientHeight*.70;
+  }
+
+  function contactInReach(){
+    if(rtl)return groups.at(-1).start.y<=scrollThreshold();
+    const visibleHeight=window.visualViewport?.height||viewport.clientHeight;
+    return atPageEnd()||groups.at(-1).metrics[0].rect.y<=lastScrollY+visibleHeight*.88;
+  }
   const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n));
   const motionAllowed=()=>!reduced.matches;
-  function docRect(element){const a=element.getBoundingClientRect(),b=site.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height};}
+  function docRect(element){const a=element.getBoundingClientRect();return{x:a.left-bodyOrigin.x+window.scrollX,y:a.top-bodyOrigin.y+window.scrollY,w:a.width,h:a.height};}
   function makeRuns(){
     groups=headings.map((heading,headingIndex)=>{
       const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);const texts=[];
@@ -64,8 +86,10 @@
   function sampleWord(element){
     const rect=docRect(element),style=getComputedStyle(element);
     const w=Math.max(1,Math.ceil(rect.w)),h=Math.max(1,Math.ceil(rect.h));
-    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-    const context=canvas.getContext('2d',{willReadFrequently:true});
+    const scale=.5, sampleWidth=Math.ceil(w*scale), sampleHeight=Math.ceil(h*scale);
+    wordCanvas.width=sampleWidth;wordCanvas.height=sampleHeight;
+    const context=wordContext;
+    context.scale(scale,scale);
     context.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     context.direction=rtl?'rtl':'ltr';context.textAlign=rtl?'right':'left';context.textBaseline='alphabetic';
     const metric=context.measureText(element.textContent);
@@ -73,17 +97,17 @@
     const desc=metric.fontBoundingBoxDescent||metric.actualBoundingBoxDescent||h*.15;
     const baseline=(h-asc-desc)/2+asc;
     context.fillStyle='#fff';context.fillText(element.textContent,rtl?w:0,baseline);
-    const pixels=context.getImageData(0,0,w,h).data;const profile=[];let last=clamp(baseline-h*.2,0,h-1);
-    for(let x=0;x<w;x++){
+    const pixels=context.getImageData(0,0,sampleWidth,sampleHeight).data;const profile=[];let last=clamp(baseline-h*.2,0,h-1);
+    for(let x=0;x<sampleWidth;x++){
       let sum=0,count=0;
-      for(let y=0;y<h;y++){const a=pixels[(y*w+x)*4+3];if(a>48){sum+=y*a;count+=a;}}
-      if(count)last=sum/count;
+      for(let y=0;y<sampleHeight;y++){const a=pixels[(y*sampleWidth+x)*4+3];if(a>48){sum+=y*a;count+=a;}}
+      if(count)last=sum/count/scale;
       profile.push(last);
     }
-    const smooth=profile.map((_,i)=>{let s=0,n=0;for(let k=Math.max(0,i-3);k<=Math.min(w-1,i+3);k++){s+=profile[k];n++;}return s/n;});
+    const smooth=profile.map((_,i)=>{let s=0,n=0;for(let k=Math.max(0,i-1);k<=Math.min(sampleWidth-1,i+1);k++){s+=profile[k];n++;}return s/n;});
     const anchor=rtl?w:0;
     const ink={left:rect.x+anchor-metric.actualBoundingBoxLeft,right:rect.x+anchor+metric.actualBoundingBoxRight,top:rect.y+baseline-metric.actualBoundingBoxAscent,bottom:rect.y+baseline+metric.actualBoundingBoxDescent};
-    return{element,rect,ink,profile:smooth,w,duration:clamp(rect.w*(groups[0]?.words.includes(element)?5:3.2),230,1250)};
+    return{element,rect,ink,profile:smooth,w:sampleWidth,duration:clamp(rect.w*(groups[0]?.words.includes(element)?5:3.2),230,1250)};
   }
   function pointFor(word,p){
     const q=clamp(p);const physical=rtl?1-q:q;
@@ -99,8 +123,8 @@
     let d=`M${points[0].x},${points[0].y}`;
     for(let i=0;i<points.length-1;i++){
       const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],e=points[Math.min(points.length-1,i+2)];
-      const c1={x:clamp(b.x+(c.x-a.x)/6,6,site.clientWidth-6),y:b.y+(c.y-a.y)/6};
-      const c2={x:clamp(c.x-(e.x-b.x)/6,6,site.clientWidth-6),y:c.y-(e.y-b.y)/6};
+      const c1={x:clamp(b.x+(c.x-a.x)/6,6,layoutWidth-6),y:b.y+(c.y-a.y)/6};
+      const c2={x:clamp(c.x-(e.x-b.x)/6,6,layoutWidth-6),y:c.y-(e.y-b.y)/6};
       d+=` C${c1.x},${c1.y} ${c2.x},${c2.y} ${c.x},${c.y}`;
     }
     return d;
@@ -141,9 +165,12 @@
       d=softCurve(points);
     }
     const segment=drawPath(d);
-    // The monotonic vertical envelope makes the ink follow the scroll position.
+    // Interpolate the scroll lookup. The nib still uses the exact SVG path.
     segment.samples=[];let highest=-Infinity;
-    for(let p=0;p<=segment.length;p+=5){const point=segment.path.getPointAtLength(p);highest=Math.max(highest,point.y);segment.samples.push([p,highest]);}
+    for(let p=0;p<segment.length;p+=80){
+      highest=Math.max(highest,segment.path.getPointAtLength(p).y);
+      segment.samples.push([p,highest]);
+    }
     segment.samples.push([segment.length,Math.max(highest,b.y)]);
     return segment;
   }
@@ -196,7 +223,11 @@
   function layout(){
     overlay.replaceChildren();
     overlay.style.height='0px';
-    const width=site.clientWidth,height=site.scrollHeight;
+    const bounds=site.getBoundingClientRect();
+    bodyOrigin={x:bounds.left+window.scrollX,y:bounds.top+window.scrollY};
+    layoutWidth=site.clientWidth;
+    penWidth=pen.offsetWidth;penHeight=pen.offsetHeight;
+    const width=layoutWidth,height=site.scrollHeight;
     overlay.setAttribute('width',width);overlay.setAttribute('height',height);
     overlay.setAttribute('viewBox',`0 0 ${width} ${height}`);overlay.style.height=height+'px';
     segments=[];circle=null;signature=[];
@@ -217,6 +248,9 @@
       segments.push(connect(group.end,end,group,last,groups[i+1]));
     }
     createSignature();
+    const scroller=document.scrollingElement||viewport;
+    pageBottom=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+    lastScrollY=scrollPosition();
   }
   function showWord(word,progress){word.style.setProperty('--ink-visible',String(clamp(progress)));word.classList.toggle('ink-written',progress>=1);}
   function reveal(group){for(const word of group.words)showWord(word,1);}
@@ -224,15 +258,14 @@
   function setPath(segment,length){const value=clamp(length,0,segment.length);segment.path.style.strokeDashoffset=segment.length-value;segment.drawn=value;return value;}
   function target(point){targetX=point.x;targetY=point.y;showPen=true;}
   function setPen(dt){
-    const a=site.getBoundingClientRect();
-    const x=targetX+a.left,y=targetY+a.top;
+    const x=targetX+bodyOrigin.x-window.scrollX,y=targetY+bodyOrigin.y-window.scrollY;
     if(!penInitialized){penX=x;penY=y;penInitialized=true;}
     const movement=x-penX;
     const desiredTilt=phase==='cap'||phase==='park'||phase==='done'?0:clamp(movement*.17,-8,8);
     tilt+=(desiredTilt-tilt)*(1-Math.exp(-dt/105));
     // The nib touches the very end of the visible stroke on every frame.
     penX=x;penY=y;
-    const width=pen.offsetWidth,height=pen.offsetHeight;
+    const width=penWidth,height=penHeight;
     const onTrail=phase==='line'||(phase==='rewind'&&rewind?.strokes.length===0);
     const side=onTrail?groups[current].side:(rtl?'right':'left');
     const desiredAngle=side==='right'?-103:-16;
@@ -260,7 +293,11 @@
   function lengthAtY(segment,y){
     const samples=segment.samples;let lo=0,hi=samples.length-1;
     while(lo<hi){const m=(lo+hi)>>1;if(samples[m][1]<y)lo=m+1;else hi=m;}
-    return samples[lo][0];
+    if(lo===0)return samples[0][0];
+    const [beforeLength,beforeY]=samples[lo-1];
+    const [afterLength,afterY]=samples[lo];
+    if(afterY<=beforeY)return afterLength;
+    return beforeLength+(afterLength-beforeLength)*clamp((y-beforeY)/(afterY-beforeY));
   }
   function catchUp(){
     // A quick swipe can pass a heading before its writing animation finishes.
@@ -274,17 +311,18 @@
   }
   function lineTick(dt){
     const segment=segments[current],next=groups[current+1];
-    const threshold=window.scrollY+viewport.clientHeight*.70;
+    const threshold=scrollThreshold();
+    const reachedNext=current+1===groups.length-1?contactInReach():next.start.y<=threshold;
     // After a heading, the forward stroke begins at the final word.
     // Upward scrolling is handled by the reverse controller.
-    const reached=threshold<groups[current].end.y?0:next.start.y<=threshold?segment.length:lengthAtY(segment,threshold);
+    const reached=threshold<groups[current].end.y?0:reachedNext?segment.length:lengthAtY(segment,threshold);
     const wanted=Math.max(cursorLength,reached);
     const easing=1-Math.exp(-dt/125);
     cursorLength+=(wanted-cursorLength)*easing;
     if(Math.abs(wanted-cursorLength)<.8)cursorLength=wanted;
     pathLength=setPath(segment,Math.max(pathLength,cursorLength));
     target(segment.path.getPointAtLength(cursorLength));
-    if(cursorLength>=segment.length-1&&next.start.y<=threshold){
+    if(cursorLength>=segment.length-1&&reachedNext){
       setPath(segment,segment.length);
       if(current+1===groups.length-1)liftTo(next.start,'contact-write',520);
       else startWrite(current+1);
@@ -315,12 +353,12 @@
     if(p>=1){park=null;phase='done';parkedAngle=35;pen.dataset.state='parked';site.classList.add('ink-complete');}
   }
   function reverseDestination(){
-    const threshold=window.scrollY+viewport.clientHeight*.70;
+    const threshold=scrollThreshold();
     let index=0;
     while(index<segments.length-1&&threshold>=groups[index+1].start.y)index++;
     const segment=segments[index];
     const length=threshold<groups[index].end.y?0:
-      threshold>=groups[index+1].start.y?segment.length:lengthAtY(segment,threshold);
+      (index===segments.length-1?contactInReach():threshold>=groups[index+1].start.y)?segment.length:lengthAtY(segment,threshold);
     return{index,length};
   }
 
@@ -333,6 +371,7 @@
   function beginReverse(destination){
     const last=groups.length-1;
     const finalDrawn=current===last||phase==='cap'||phase==='park'||phase==='done';
+    if(!rtl&&finalDrawn&&contactInReach())return;
     if(!finalDrawn&&current===destination.index&&phase==='line'&&cursorLength<=destination.length+.8)return;
     if(!finalDrawn&&current<destination.index)return;
     if(!finalDrawn&&current===destination.index&&phase==='write')return;
@@ -513,15 +552,18 @@
     makeRuns();ready=true;safelyReset();
   });
   window.addEventListener('scroll',()=>{
-    const y=window.scrollY;
+    const y=scrollPosition();
     if(Math.abs(y-lastScrollY)>.1){
-      goingUp=y<lastScrollY;
+      goingUp=y<lastScrollY&&(rtl||y<pageBottom-4);
       if(!goingUp&&phase==='rewind')resumeForward();
       lastScrollY=y;
     }
     if(ready&&motionAllowed())requestFrame();
   },{passive:true});
   let width=viewport.clientWidth;
+  window.visualViewport?.addEventListener('resize',()=> {
+    if(ready&&motionAllowed())requestFrame();
+  });
   window.addEventListener('resize',()=>{
     if(!ready)return;
     if(width===viewport.clientWidth){if(motionAllowed())requestFrame();return;}

@@ -108,9 +108,6 @@ html[dir=rtl] .footer-socials a[href^="mailto:"]{font-size:21px}
 
 /* Compact persistent navigation, portrait clearance and the new English typography. */
 :root{--sans:Georgia,'Times New Roman',serif;--serif:"Rasley Heights",Georgia,serif}
-@supports (-webkit-touch-callout: none) {
-  html[dir=ltr] { --serif: "Snell Roundhand", Georgia, serif; }
-}
 html{scroll-padding-top:130px}
 .site-header,body:not([data-view="home"]) .site-header{
  position:fixed;z-index:40;inset:18px auto auto 50%;transform:translateX(-50%);
