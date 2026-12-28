@@ -14,18 +14,22 @@ Mohammed is a programmer from Iraq seeking job opportunities, with hands-on prac
 
 - [Home](https://mr.is-a.dev/)
 - [الرئيسية](https://mr.is-a.dev/ar/)
-- [About Mohammed](https://mr.is-a.dev/about/)
-- [نبذة عن محمد](https://mr.is-a.dev/ar/about/)
-- [Certificate gallery](https://mr.is-a.dev/about/#certificates)
-- [معرض الشهادات](https://mr.is-a.dev/ar/about/#certificates)
-- [All projects](https://mr.is-a.dev/projects/)
-- [جميع المشاريع](https://mr.is-a.dev/ar/projects/)
+- [About Mohammed](https://mr.is-a.dev/#about-preview)
+- [Detailed profile](https://mr.is-a.dev/about/)
+- [نبذة عن محمد](https://mr.is-a.dev/ar/#about-preview)
+- [الملف الشخصي المفصل](https://mr.is-a.dev/ar/about/)
+- [Certificate gallery](https://mr.is-a.dev/#certificates)
+- [معرض الشهادات](https://mr.is-a.dev/ar/#certificates)
+- [All projects](https://mr.is-a.dev/#work)
+- [Project case study index](https://mr.is-a.dev/projects/)
+- [جميع المشاريع](https://mr.is-a.dev/ar/#work)
+- [فهرس دراسات المشاريع](https://mr.is-a.dev/ar/projects/)
 
 ## Certificates | الشهادات
 
-The gallery displays 25 certificates. See the [English gallery](https://mr.is-a.dev/about/#certificates) or [معرض الشهادات بالعربية](https://mr.is-a.dev/ar/about/#certificates).
+The gallery displays 25 certificates. See the [English gallery](https://mr.is-a.dev/#certificates) or [معرض الشهادات بالعربية](https://mr.is-a.dev/ar/#certificates).
 
-يعرض المعرض 25 شهادة. تصفّح [المعرض بالعربية](https://mr.is-a.dev/ar/about/#certificates) أو [بالإنجليزية](https://mr.is-a.dev/about/#certificates).
+يعرض المعرض 25 شهادة. تصفّح [المعرض بالعربية](https://mr.is-a.dev/ar/#certificates) أو [بالإنجليزية](https://mr.is-a.dev/#certificates).
 
 ### IT & technical support | دعم تقنية المعلومات
 
@@ -88,3 +92,10 @@ The gallery displays 25 certificates. See the [English gallery](https://mr.is-a.
 - [Pizza Lab](https://mr.is-a.dev/ar/projects/pizza-lab/): تصوّر لصفحة رئيسية لمطعم وقائمة طعام رقمية، تبرز فيهما صور الأطباق.
 - [Bella Pasta](https://mr.is-a.dev/ar/projects/bella-pasta/): تصوّر لموقع مطعم مستوحى من الطابع الإيطالي، يركّز على الطعام والأجواء واستكشاف القائمة.
 - [Skyora](https://mr.is-a.dev/ar/projects/skyora/): لوحة طقس بالعربية والإنجليزية تعرض الحالة الحالية والتوقعات وتتيح استكشاف الطقس على كرة أرضية ثلاثية الأبعاد.
+
+## Sections
+
+- [Projects](https://mr.is-a.dev/#work)
+- [مشاريعي](https://mr.is-a.dev/ar/#work)
+- [Education and skills](https://mr.is-a.dev/#about-preview)
+- [الدراسة والمهارات](https://mr.is-a.dev/ar/#about-preview)

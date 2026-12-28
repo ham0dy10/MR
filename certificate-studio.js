@@ -92,7 +92,9 @@
   function setZoom(enabled) {
     viewArea.classList.toggle("is-zoomed", enabled);
     zoom.setAttribute("aria-pressed", String(enabled));
-    zoom.textContent = enabled ? copy("Fit image", "ملاءمة الصورة") : copy("Zoom in", "تكبير");
+    const zoomLabel = enabled ? copy("Fit image", "ملاءمة الصورة") : copy("Zoom in", "تكبير");
+    zoom.setAttribute("aria-label", zoomLabel);
+    zoom.title = zoomLabel;
     viewArea.scrollTo({ left: 0, top: 0, behavior: "instant" });
   }
 

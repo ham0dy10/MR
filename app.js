@@ -79,7 +79,7 @@
   const header = document.querySelector('.site-header');
   const contact = document.getElementById('contact');
   const homeSections = [
-    ['what-i-do', 1], ['work', 2], ['about-preview', 3],
+    ['what-i-do', 1], ['work', 2], ['about-preview', 3], ['certificates', 4],
   ].map(([id, index]) => [document.getElementById(id), index]);
 
   let activeIndex = -1;
@@ -93,7 +93,7 @@
     }
     const contactTop = contact.getBoundingClientRect().top;
     const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.scrollingElement.scrollHeight - 4;
-    if (contactTop <= threshold || (atBottom && contactTop < window.innerHeight)) index = 4;
+    if (contactTop <= threshold || (atBottom && contactTop < window.innerHeight)) index = links.length - 1;
 
     if (index === activeIndex) return;
     activeIndex = index;
@@ -111,7 +111,7 @@
 
   const legacyRoutes = {"#about-me": "about/", "#project-aas": "projects/academic-advising-system/", "#project-uniquestion": "projects/uniquestion/", "#project-vocabflow": "projects/vocabflow/", "#project-journal": "projects/journal-indexing-web-app/", "#project-cafe": "projects/cafe-bun-alarab/", "#project-pizza": "projects/pizza-lab/", "#project-bella": "projects/bella-pasta/", "#project-skyora": "projects/skyora/"};
   function redirectLegacyRoute() {
-    if (view !== 'home') return;
+    if (view !== 'home' || document.getElementById(location.hash.slice(1))) return;
     const route = legacyRoutes[location.hash];
     if (route) location.replace(localFile ? route + 'index.html' : route);
   }
@@ -158,6 +158,18 @@
       targets.forEach(element => {
         const siblings = Array.from(element.parentElement.children).filter(sibling => !sibling.classList.contains('hero-media'));
         const index = siblings.indexOf(element);
+        const project = element.closest('.project');
+        let fromX = 0;
+        if (element.matches('.project-visual') && project) {
+          const reverse = project.classList.contains('reverse');
+          const rtl = document.documentElement.dir === 'rtl';
+          fromX = (reverse ? 1 : -1) * (rtl ? -1 : 1) * 44;
+        } else if (element.matches('.project-copy > *')) {
+          fromX = (index % 2 ? 1 : -1) * 18;
+        } else if (element.matches('.case-visual,.about-photo,.profile-photo')) {
+          fromX = document.documentElement.dir === 'rtl' ? 24 : -24;
+        }
+        element.style.setProperty('--motion-x', `${fromX}px`);
         element.style.setProperty('--motion-delay', `${Math.min(index % 4, 3) * 55}ms`);
         element.classList.add('motion-pending');
         observer.observe(element);
@@ -286,4 +298,44 @@
     }
     section.hidden = false;
   }
+})();
+
+(() => {
+  const dialog = document.querySelector('dialog.cert-dialog');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const close = dialog.querySelector('.cert-close');
+  const minimize = dialog.querySelector('.cert-minimize');
+  const maximize = dialog.querySelector('.cert-maximize');
+  if (!close || !minimize || !maximize) return;
+  let restore = document.querySelector('.restore-window');
+  if (!restore) {
+    restore = document.createElement('button');
+    restore.type = 'button'; restore.className = 'cert-restore-window';
+    restore.hidden = true; document.body.append(restore);
+  }
+  let minimized = false;
+  const clearSize = () => { dialog.classList.remove('maximized'); maximize.setAttribute('aria-pressed', 'false'); };
+  close.addEventListener('click', () => dialog.close());
+  maximize.addEventListener('click', () => maximize.setAttribute('aria-pressed', String(dialog.classList.toggle('maximized'))));
+  minimize.addEventListener('click', () => {
+    const scrollTop = dialog.scrollTop;
+    minimized = true;
+    dialog.close();
+    restore.textContent = minimize.dataset.restoreLabel;
+    restore.hidden = false;
+    restore.onclick = () => {
+      restore.hidden = true;
+      minimized = false;
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = scrollTop;
+    };
+    requestAnimationFrame(() => restore.focus({ preventScroll: true }));
+  });
+  dialog.addEventListener('close', () => { if (!minimized) clearSize(); });
+  // Opening another certificate replaces the minimized preview, as with projects.
+  new MutationObserver(() => {
+    if (!dialog.open) return;
+    if (minimized) { minimized = false; clearSize(); }
+    restore.hidden = true;
+  }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
 })();

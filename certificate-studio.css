@@ -452,3 +452,27 @@ html[dir] .cert-details h3 { font-family: var(--sans); letter-spacing: normal; l
     font: 400 .875rem/1.45 var(--sans);
   }
 }
+
+/* Certificate viewer: the same window chrome as project and CV previews. */
+.cert-dialog .cert-window-bar{display:flex;flex:none;align-items:center;direction:ltr;gap:14px;padding:9px 17px;background:linear-gradient(#132441,#0e1c34);border-bottom:1px solid #48618466;position:sticky;top:0;z-index:2}
+.cert-dialog .cert-window-caption{margin:0 auto;min-width:0;color:#edf4ff;font:400 17px/1.4 var(--sans)!important;text-align:center;overflow-wrap:anywhere}
+.cert-dialog .cert-window-bar .lights{display:flex;flex:none;align-items:center}
+.cert-dialog .cert-window-bar .lights .dot{width:29px;height:38px;min-width:0;min-height:0;min-inline-size:0;padding:0;position:relative;display:grid;place-items:center;border:0;background:none;color:transparent;font:bold 13px/1 Arial;cursor:pointer;isolation:isolate;text-decoration:none}
+.cert-dialog .cert-window-bar .lights .dot:before{content:"";position:absolute;z-index:-1;width:16px;height:16px;border-radius:50%;background:var(--lamp);box-shadow:inset 0 0 0 1px #0002}
+.cert-dialog .cert-window-bar .dot.red{--lamp:#ff6058}.cert-dialog .cert-window-bar .dot.yellow{--lamp:#ffbd44}.cert-dialog .cert-window-bar .dot.green{--lamp:#28c840}
+.cert-dialog .cert-window-bar .dot:focus-visible{outline:2px solid #c7ddff;outline-offset:-3px;border-radius:8px}
+.cert-dialog .cert-window-bar .cert-zoom{flex:none;white-space:nowrap;min-height:36px;padding:6px 14px;font:400 15px/1.4 var(--sans)!important}
+.cert-dialog.maximized{width:min(1440px,98vw);height:97dvh;max-height:97dvh}
+.cert-dialog.maximized .cert-view-image img{max-height:min(64dvh,850px)}
+.cert-dialog.maximized .cert-view-image.is-zoomed{max-height:64dvh}
+.cert-dialog.maximized .cert-view-image.is-zoomed img{max-height:none}
+.cert-restore-window{position:fixed;inset:auto 20px 20px auto;z-index:48;cursor:pointer;max-width:92vw;color:#f0f6ff;background:#203857;border:1px solid #557397;border-radius:24px;font:400 15px/1.35 var(--sans);padding:8px 15px}
+.cert-restore-window[hidden]{display:none!important}
+@media(max-width:660px){.cert-dialog .cert-window-bar{gap:6px;padding:6px 8px}.cert-dialog .cert-window-caption{font-size:14px!important}.cert-dialog .cert-window-bar .cert-zoom{padding:6px 9px;font-size:13px!important}.cert-dialog .cert-window-bar .lights .dot{width:29px}.cert-dialog.maximized{width:98vw}}
+
+/* Compact zoom icon for the certificate window toolbar. */
+.cert-dialog .cert-window-bar .cert-zoom{display:inline-grid;place-items:center;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border:0;border-radius:8px;background:transparent;color:#dbe8fa;line-height:1;cursor:pointer}
+.cert-dialog .cert-window-bar .cert-zoom:hover,.cert-dialog .cert-window-bar .cert-zoom[aria-pressed="true"]{background:#ffffff14;color:#fff}
+.cert-dialog .cert-window-bar .cert-zoom:focus-visible{outline:2px solid #c7ddff;outline-offset:1px}
+.cert-dialog .cert-window-bar .cert-zoom svg{width:21px;height:21px;display:block;pointer-events:none}
+.cert-dialog .cert-window-bar .cert-zoom[aria-pressed="true"] .zoom-plus{display:none}

@@ -17,7 +17,7 @@
     layer.className=name;
     pen.append(layer);
   }
-  const headings=[site.querySelector('#hero-title'),site.querySelector('#services-title'),site.querySelector('.process > h2'),site.querySelector('#work-title'),...site.querySelectorAll('.project h3'),site.querySelector('#about-preview-title'),site.querySelector('#contact-title')].filter(Boolean);
+  const headings=[site.querySelector('#hero-title'),site.querySelector('#services-title'),site.querySelector('.process > h2'),site.querySelector('#work-title'),...site.querySelectorAll('.project h3'),site.querySelector('#about-preview-title'),site.querySelector('#gallery-title'),site.querySelector('#contact-title')].filter(Boolean);
   if(headings.length<6)return;
   const projects = [...site.querySelectorAll('.project')];
   if ('IntersectionObserver' in window) {
@@ -94,6 +94,7 @@
   }
   function sampleWord(element){
     const rect=docRect(element),style=getComputedStyle(element);
+    const rtl=style.direction==='rtl';
     const context=wordContext;
     const font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
     context.font=font;
@@ -150,10 +151,10 @@
       return sum/(to-from);
     });
     const speed=groups[0].words.includes(element)?4.1:2.65;
-    return {element,rect,ink,profile:smooth,duration:clamp((ink.right-ink.left)*speed,145,1100)};
+    return {element,rect,ink,rtl,profile:smooth,duration:clamp((ink.right-ink.left)*speed,145,1100)};
   }
   function pointFor(word,p){
-    const physical=rtl?1-clamp(p):clamp(p);
+    const physical=word.rtl?1-clamp(p):clamp(p);
     const index=physical*(word.profile.length-1);
     const i=Math.floor(index);
     const y=word.profile[i]+(word.profile[Math.ceil(index)]-word.profile[i])*(index-i);
@@ -220,8 +221,10 @@
       const route=[a,{x:a.x,y:leave},{x:gutter,y:leave+5}];
       if(group.side===nextSide || mobile){
         const middle=(leave+b.y)/2;
-        route.push({x:gutter+inward*2*drift,y:middle},
-                   {x:gutter,y:b.y-2});
+        route.push({x:gutter+inward*2*drift,y:middle});
+        const enterFromAbove=(nextSide==='right')!==nextGroup.metrics[0].rtl;
+        if(enterFromAbove)route.push({x:gutter,y:approach},{x:b.x,y:approach});
+        else route.push({x:gutter,y:b.y-2});
       }else{
         const y=Math.min(crossing,approach-20);
         // Leave room for the turn even in the short gap above the first card.
@@ -234,6 +237,9 @@
       }
       route.push(b);
       d=handStroke(route,radius);
+    }else if(nextGroup?.heading.id==='gallery-title'){
+      const approach=nextGroup.metrics[0].ink.top-12;
+      d=handStroke([a,{x:a.x,y:leave},{x:gutter,y:leave+3},{x:gutter,y:approach},{x:b.x,y:approach},b],30);
     }else if(toCircle){
       // Meet the outside of the loop without bending back through its text.
       points.push({x:gutter,y:arrive});
@@ -313,10 +319,12 @@
     for(const group of groups){
       group.metrics=group.words.map(sampleWord);
       group.start=pointFor(group.metrics[0],0);group.end=pointFor(group.metrics.at(-1),1);
-      if((group.heading.id==='about-preview-title'||group.heading.closest('.project'))&&site.clientWidth>760){
+      if((group.heading.id==='about-preview-title'&&site.clientWidth>680)||
+         (group.heading.closest('.project')&&window.matchMedia('(min-width:1060px)').matches)){
         const copy=docRect(group.heading.closest('.about-copy,.project-copy'));
         side=copy.x+copy.w/2>site.clientWidth/2?'right':'left';
       }
+      if(group.heading.id==='gallery-title')side=rtl?'right':'left';
       group.side=side;
     }
     circle=circleHeading(groups.at(-1));
@@ -330,7 +338,7 @@
     pageBottom=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
     lastScrollY=scrollPosition();
   }
-  function showWord(word,progress,edge){
+  function showWord(word,progress,edge,rtl){
     word.classList.toggle('ink-waiting',progress<=0);
     word.classList.toggle('ink-writing',progress>0 && progress<1);
     word.classList.toggle('ink-written',progress>=1);
@@ -359,7 +367,9 @@
     const width=penWidth,height=penHeight;
     const onTrail=phase==='line'||(phase==='rewind'&&rewind?.strokes.length===0);
     const side=onTrail?groups[current].side:(rtl?'right':'left');
-    const desiredAngle=side==='right'?-103:-16;
+    // Keep the barrel in the margin while the nib follows the mobile gutter.
+    const nearEdge=layoutWidth<=760 && onTrail && Math.min(x,layoutWidth-x)<20;
+    const desiredAngle=nearEdge?-53:side==='right'?-103:-16;
     penAngle+=(desiredAngle-penAngle)*(1-Math.exp(-dt/145));
     const angle=parkedAngle===null?penAngle+tilt:parkedAngle;
     pen.style.transform=`translate(${penX-width*.0815}px,${penY-height*.968}px) rotate(${angle}deg) scale(${parkedScale})`;
@@ -387,8 +397,8 @@
     const p=clamp(writing.elapsed/word.duration);
     const nib=pointFor(word,p);
     if(!writing.revealed){
-      const edge=rtl?nib.x-word.rect.x:word.rect.x+word.rect.w-nib.x;
-      showWord(word.element,p,edge);
+      const edge=word.rtl?nib.x-word.rect.x:word.rect.x+word.rect.w-nib.x;
+      showWord(word.element,p,edge,word.rtl);
     }
     target(nib);
     if(p>=1){
@@ -414,10 +424,10 @@
     // A quick swipe can pass a heading before its writing animation finishes.
     if(phase!=='write'&&phase!=='line')return;
     const top=window.scrollY;
-    while(current<groups.length-2&&groups[current+1].end.y<top+viewport.clientHeight*.18){
+    while(current<groups.length-2&&groups[current+1].metrics.at(-1).ink.bottom<top){
       reveal(groups[current]);setPath(segments[current],segments[current].length);current++;reveal(groups[current]);writing=null;phase='line';pathLength=0;cursorLength=0;
     }
-    if(phase==='write'&&groups[current].end.y<top-35)finishWrite();
+    if(phase==='write'&&groups[current].metrics.at(-1).ink.bottom<top)finishWrite();
   }
   function lineTick(dt){
     const segment=segments[current],next=groups[current+1];
@@ -632,6 +642,14 @@
       }
       else if(phase==='park')parkTick(dt);
       else active=false;
+      if(phase==='rewind'){
+        // Re-arm only headings entirely below the viewport, after passing them.
+        const below=lastScrollY+viewport.clientHeight;
+        for(let i=current+1;i<groups.length;i++){
+          const group=groups[i];
+          if(group.metrics[0].ink.top>below && !group.words[0].classList.contains('ink-waiting'))hide(group);
+        }
+      }
       setPen(dt);
     }
     if(active)requestFrame();
@@ -662,6 +680,7 @@
   // Reserve the final line boxes before font loading, then measure them once.
   makeRuns();
   if(motionAllowed())groups.forEach(hide);
+  viewport.classList.remove('ink-starting');
   const fallback=setTimeout(()=>{
     groups.forEach(reveal);
     site.classList.add('ink-keyboard');
@@ -687,8 +706,46 @@
   window.addEventListener('resize',()=>{
     if(!ready)return;
     if(width===viewport.clientWidth){if(motionAllowed())requestFrame();return;}
-    width=viewport.clientWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(safelyReset,220);
+    width=viewport.clientWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(reflowInk,220);
   });
+  // Recompute geometry without erasing the ink already on the page.
+  function reflowInk(){
+    if(!ready)return;
+    if(!motionAllowed() || (phase!=='write' && phase!=='line')){
+      safelyReset();
+      return;
+    }
+    try{
+      const progress=phase==='line'?cursorLength/segments[current].length:0;
+      const wordProgress=phase==='write'?writing.elapsed/groups[current].metrics[writing.index].duration:0;
+      layout();
+      for(const [i,segment] of segments.entries()){
+        setPath(segment,i<current?segment.length:i===current?segment.length*progress:0);
+      }
+      setPath(circle,0);
+      signature.forEach(stroke=>setPath(stroke,0));
+      if(phase==='line'){
+        cursorLength=pathLength=segments[current].drawn;
+        target(segments[current].path.getPointAtLength(cursorLength));
+      }else{
+        const metrics=groups[current].metrics;
+        writing.elapsed=wordProgress*metrics[writing.index].duration;
+        if(writing.gap>0)writing.from=pointFor(metrics[writing.index-1],1);
+      }
+      requestFrame();
+    }catch(error){safelyReset();}
+  }
+  if('ResizeObserver' in window){
+    let height=site.offsetHeight;
+    new ResizeObserver(()=>{
+      if(height===site.offsetHeight)return;
+      height=site.offsetHeight;
+      if(!ready)return;
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(reflowInk,160);
+    }).observe(site);
+  }
+
   // Keep headings readable as a keyboard user moves through the page.
   window.addEventListener('keydown', function enableKeyboardText(event) {
     if (event.key !== 'Tab') return;
